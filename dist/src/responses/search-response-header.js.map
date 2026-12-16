@@ -1,0 +1,1 @@
+{"version":3,"file":"search-response-header.js","sourceRoot":"","sources":["../../../src/responses/search-response-header.ts"],"names":[],"mappings":"","sourcesContent":["export interface SearchResponseHeader {\n  succeeded: boolean;\n  query_time: number;\n}\n"]}

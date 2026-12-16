@@ -1,0 +1,1 @@
+{"version":3,"file":"user-details.js","sourceRoot":"","sources":["../../../src/responses/user-details.ts"],"names":[],"mappings":"","sourcesContent":["/**\n * Info about a user (e.g., uploaders/contributors)\n */\nexport type UserDetails = {\n  screen_name?: string;\n  useritem?: string;\n  is_archivist?: boolean;\n};\n"]}

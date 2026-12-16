@@ -1,0 +1,1 @@
+{"version":3,"file":"search-response-params.js","sourceRoot":"","sources":["../../../src/responses/search-response-params.ts"],"names":[],"mappings":"","sourcesContent":["export interface SearchResponseParams {\n  query: string;\n  qin: string;\n  fields: string;\n  wt: string;\n  sort?: string;\n  rows?: string;\n  start: number;\n}\n"]}
