@@ -8,6 +8,10 @@ const CACHING_ALIASES = {
     dontCache: JSON.stringify({ no_compute: true }),
 };
 /**
+ * Page types the page production service rejects a scope param on.
+ */
+const PAGE_TYPES_WITHOUT_SCOPE = ['item_details', 'account_details'];
+/**
  * An abstract base class for search backends.
  */
 export class BaseSearchBackend {
@@ -72,15 +76,21 @@ export class BaseSearchBackend {
      * JSON or a SearchServiceError.
      */
     async fetchUrl(url, options) {
-        var _a, _b;
+        var _a, _b, _c;
         const finalUrl = new URL(url);
-        // The page production service rejects a scope param on item details
-        // requests. Scope is a search concept and doesn't apply to loading one item.
-        // A scope baked into the base URL or service path swallows the start of
-        // the real query string, so page_type is also matched in the raw query.
-        const isItemDetails = finalUrl.searchParams.get('page_type') === 'item_details' ||
-            /[?&]page_type=item_details(?:&|$)/.test(finalUrl.search);
-        if (isItemDetails) {
+        // The page production service rejects a scope param on item and account
+        // details requests. Scope is a search concept that doesn't apply to loading
+        // one item or account. A scope baked into the base URL or service path
+        // swallows the start of the real query string, so page_type is also read
+        // from the raw query.
+        const rawQueryPageType = (_a = /[?&]page_type=([^&]*)/.exec(finalUrl.search)) === null || _a === void 0 ? void 0 : _a[1];
+        const requestPageTypes = [
+            finalUrl.searchParams.get('page_type'),
+            rawQueryPageType,
+        ];
+        const rejectsScope = requestPageTypes.some(pageType => typeof pageType === 'string' &&
+            PAGE_TYPES_WITHOUT_SCOPE.includes(pageType));
+        if (rejectsScope) {
             finalUrl.searchParams.delete('scope');
         }
         else if (this.requestScope) {
@@ -92,7 +102,7 @@ export class BaseSearchBackend {
         let response;
         // first try the fetch and return a networkError if it fails
         try {
-            const fetchOptions = (_a = options === null || options === void 0 ? void 0 : options.requestOptions) !== null && _a !== void 0 ? _a : {
+            const fetchOptions = (_b = options === null || options === void 0 ? void 0 : options.requestOptions) !== null && _b !== void 0 ? _b : {
                 credentials: this.includeCredentials ? 'include' : 'same-origin',
             };
             response = await fetch(finalUrl.href, fetchOptions);
@@ -116,7 +126,7 @@ export class BaseSearchBackend {
             }
             // The PPS relays search engine errors with an `error` key in
             // the response section of the payload.
-            const error = (_b = json.response) === null || _b === void 0 ? void 0 : _b.error;
+            const error = (_c = json.response) === null || _c === void 0 ? void 0 : _c.error;
             if (error) {
                 return this.getErrorResult(SearchServiceErrorType.searchEngineError, error.message, error.forensics);
             }
